@@ -13,6 +13,7 @@ Definitions (one demand basis everywhere: the v2 demand that is simulated):
   * zone figures   = switcher origins vs. all real MOIA origins on the 8 MOIA-derived zones
   * fleet figures  = results/v2_evaluation.csv, probe runs excluded; "standard" = max. 8 min wait,
                      "w6" = service configured to the assumed level of service (max. 6.3 min wait)
+  * time of day    = share of simulated requests between 06:00 and 18:00 (matched demand files)
 
 Usage (from repo root):
   python studies/flipflop_drt_integration_pilot/key_figures.py            # print, compare with stored file
@@ -213,6 +214,20 @@ def moia_volume_figures(moia):
     }
 
 
+def time_of_day_figures():
+    """Share of simulated requests between 06:00 and 18:00 (the demand files that FleetPy actually runs)."""
+    matched = ROOT_DIR / "data" / "demand" / "flipflop_v2" / "matched" / "klagenfurt_gip"
+
+    def daytime_pct(f):
+        t = pd.read_csv(f, usecols=["rq_time"])["rq_time"] % 86400
+        return float(((t >= 6 * 3600) & (t < 18 * 3600)).mean() * 100)
+
+    moia = daytime_pct(matched / "moia_pooled7.csv")
+    ff = [daytime_pct(f) for f in sorted(matched.glob("switchers_DRT_Kostenx1_draw*.csv"))]
+    return {"moia_daytime_pct": moia, "moia_night_pct": 100 - moia,
+            "ff_daytime_pct_min": min(ff), "ff_daytime_pct_max": max(ff)}
+
+
 def network_figures():
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import dijkstra
@@ -322,6 +337,7 @@ def compute():
     figs.update(mc)
     figs.update(zone_figures(switchers, moia))
     figs.update(moia_volume_figures(moia))
+    figs.update(time_of_day_figures())
     figs.update(network_figures())
     figs.update(fleet_figures())
     figs.update(solver_comparison_figures())
