@@ -44,39 +44,40 @@ TAGGED_FILES = [
 # minimum number of tags per file, so that silently deleting the tags is caught as well
 MIN_TAGS = {"README.md": 15, "studies/flipflop_drt_integration_pilot/README.md": 25}
 
-DOCX_FILE = STUDY_DIR / "FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx"
+DOCX_FILE = STUDY_DIR / "report" / "FlipFlop_Endbericht_4.2_TML_2026-12-20.docx"
 DOCX_CLAIMS = [
-    "Zugangszeit von {drt_access_share_pct|de0} % der ÖV-Zugangszeit",
-    "Straßengraph aus der Graphenintegrations-Plattform (GIP) mit {network_nodes|de0~100} Knoten",
-    "eine Fahrt über 5 km Luftlinie benötigt rund {network_5km_beeline_min|de0} Minuten",
-    "an sieben Kalendertagen ({moia_requests_per_day_min|de0}–{moia_requests_per_day_max|de0} Fahrten je Tag)",
-    "aus allen fünf stochastischen Ziehungen",
-    "rund {ff_switchers_per_day_mean|de0~100} Wege je Tag innerhalb des Bediengebiets",
-    "Umfang: {sweep_runs_defined|de0} Simulationsläufe mit Flottengrößen von {moia_fleet_min|de0} bis {moia_fleet_max|de0} Fahrzeugen",
-    "bzw. {ff_fleet_min|de0} bis {ff_fleet_max|de0} Fahrzeugen (prognostizierte Nachfrage)",
-    "maximal {assumed_wait_min|de1} Minuten Wartezeit",
-    "korreliert mit {zone_corr|de2} mit jener der realen Fahrten",
-    "{moia_implied_fleet_max|de0} Fahrzeuge einen Bedienungsgrad von mindestens 90 %",
-    "Echte MOIA-Fahrten ({moia_requests_per_day_min|de0}–{moia_requests_per_day_max|de0})",
-    "8 Fzg: {moia_w6_f8_served_pct|de0} %", "10 Fzg: {moia_w6_f10_served_pct|de0} %",
-    "15 Fzg: {moia_w6_f15_served_pct|de0} %", "20 Fzg: {moia_w6_f20_served_pct|de0} %",
-    "{moia_w6_largest_fleet_below_90|de0}–{moia_w6_fleet_reaching_90|de0} Fzg",
-    "20 Fzg: {ff_w6_f20_served_pct|de0} %", "40 Fzg: {ff_w6_f40_served_pct|de0} %",
-    "100 Fzg: {ff_w6_f100_served_pct|de0} %", "150 Fzg: {ff_w6_f150_served_pct|de0} %",
-    "ca. {ff_w6_fleet_closest_90|de0} Fzg",
-    "ein Bedienungsgrad von rund 90 % erst mit etwa {ff_w6_fleet_closest_90|de0} Fahrzeugen erreicht "
-    "({ff_w6_closest_90_served_pct|de0} %; {ff_w6_fleet_max|de0} Fahrzeuge: {ff_w6_f200_served_pct|de0} %)",
-    "Mit 20 Fahrzeugen, dem oberen Rand dessen, was die heutige Nachfrage benötigt "
-    "({moia_implied_fleet_min|de0}–{moia_implied_fleet_max|de0} Fahrzeuge, simuliert), erhalten knapp zwei Drittel "
-    "der prognostizierten Umsteiger ({ff_w6_f20_unserved_pct|de0} %) nicht die Bedienqualität",
-    "selbst mit 40 Fahrzeugen noch {ff_w6_f40_unserved_pct|de0} %",
-    "eine Flotte von rund {ff_w6_fleet_closest_90|de0} Fahrzeugen voraussetzt",
-    "mit dem frei verfügbaren Optimierer HiGHS berechnet",
-    "erreichen bei üblichen Betriebsregeln {moia_implied_fleet_min|de0} bis {moia_implied_fleet_max|de0} Fahrzeuge",
-    "FlipFlop-Umsteiger (ca. {ff_switchers_per_day_mean|de0~100})",
-    "rund 90 % bei",
-    "mit {equal_load_ff_served_pct|de0} % zu einem höheren Anteil bedient als die reale ({equal_load_moia_served_pct|de0} %)",
-    "Wartezeit ≤ {assumed_wait_min|de1} Minuten und Fahrzeit ≤ {assumed_detour|de1}-fache Direktfahrzeit",
+    "an access time of {drt_access_share_pct|en0} % of the PT access time (about {assumed_wait_min|en0} minutes)",
+    "({ff_draws|en0} stochastic draws, {ff_trips_per_draw|en0} trips; scenario “DRT at PT fare”, in which DRT complements existing PT)",
+    "were not available for simulation within the project",
+    "GIP road graph with {network_nodes|en0~100} nodes",
+    "a 5 km beeline trip takes about {network_5km_beeline_min|en0} minutes",
+    "real trips of the KMG/MOIA service on {moia_days|en0} days ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0} requests per day)",
+    "the predicted switchers of all five draws (about {ff_switchers_per_day_mean|en0~100} trips per day)",
+    "inside the service area of the real trips ({frame_area_km2|en0} km²)",
+    "{sweep_runs_defined|en0} simulations with {moia_fleet_min|en0}–{moia_fleet_max|en0} vehicles (real demand) "
+    "and {ff_fleet_min|en0}–{ff_fleet_max|en0} vehicles (forecast)",
+    "vehicles with eight passenger seats, door-to-door",
+    "max. {assumed_wait_min|en1} minutes wait, max. {assumed_detour|en1} × direct travel time",
+    "solved with the open-source solver HiGHS",
+    "correlates with that of the real trips at {zone_corr|en2}",
+    "{moia_implied_fleet_min|en0} to {moia_implied_fleet_max|en0} vehicles serve at least 90 % of the real daily demand",
+    "Real KMG/MOIA trips ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0})",
+    "8 veh.: {moia_w6_f8_served_pct|en0} %", "10 veh.: {moia_w6_f10_served_pct|en0} %",
+    "15 veh.: {moia_w6_f15_served_pct|en0} %", "20 veh.: {moia_w6_f20_served_pct|en0} %",
+    "{moia_w6_largest_fleet_below_90|en0}–{moia_w6_fleet_reaching_90|en0} veh.",
+    "Predicted switchers (about {ff_switchers_per_day_mean|en0~100})",
+    "20 veh.: {ff_w6_f20_served_pct|en0} %", "40 veh.: {ff_w6_f40_served_pct|en0} %",
+    "100 veh.: {ff_w6_f100_served_pct|en0} %", "150 veh.: {ff_w6_f150_served_pct|en0} %",
+    "about {ff_w6_fleet_closest_90|en0} veh.",
+    "The forecast reaches about 90 % only with about {ff_w6_fleet_closest_90|en0} vehicles "
+    "({ff_w6_closest_90_served_pct|en0} %; {ff_w6_fleet_max|en0} vehicles: {ff_w6_f200_served_pct|en0} %)",
+    "With 20 vehicles, the upper end of what today's demand needs, {ff_w6_f20_unserved_pct|en0} % of the predicted "
+    "switchers do not get the assumed level of service; with 40 vehicles still {ff_w6_f40_unserved_pct|en0} %",
+    "({equal_load_ff_served_pct|en0} % vs. {equal_load_moia_served_pct|en0} %)",
+    "requires about {ff_w6_fleet_closest_90|en0} vehicles in Klagenfurt",
+    "with the usual maximum wait of 8 minutes, 100 vehicles serve {ff_std_f100_served_pct|en0} %",
+    "({moia_night_pct|en0} % between 18:00 and 06:00)",
+    "({ff_daytime_pct_min|en0}–{ff_daytime_pct_max|en0} % between 06:00 and 18:00)",
 ]
 
 TAG_RE = re.compile(r"<!--kf:(?P<key>[a-z0-9_]+):(?P<fmt>[a-z]+\d(?:~\d+)?)-->(?P<text>.*?)<!--/kf-->", re.S)

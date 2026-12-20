@@ -7,6 +7,7 @@ This manifest records post-cleanup archival placement and provenance (evidence t
 - `archive/runs/*`: execution logs grouped by experiment family.
 - `archive/figures/*`: visual outputs grouped by city/experiment family.
 - `archive/docs/readme_superseded`: superseded root README variants.
+- `archive/docs/report_superseded`: superseded report documents (Word), replaced by a newer contribution in `studies/*/report/`.
 - `archive/data/demand/*`: superseded or dormant demand datasets (inputs no longer used by active study runners).
 - `archive/network_setup_scripts/*`: one-time network/zone preparation scripts and notebooks whose output already exists in `data/` and whose own input files are themselves archived; not meant to be re-run.
 - `archive/legacy_munich_exploration/*`: first-week Munich exploration (Sept 2025), abandoned when the project moved to Klagenfurt. Distinct from `studies/munich_case_study/`, the upstream FleetPy example, which remains active.
@@ -83,3 +84,9 @@ README.md, H1_service_quality.md, and H2_minimum_fleet.md were updated to refere
 | `archive/legacy_flipflop_pilot/flipflop_vs_moia_simulation_comparison.ipynb` | `studies/flipflop_drt_integration_pilot/analysis/flipflop_vs_moia_simulation_comparison.ipynb` | reads `results/moia_klagenfurt_baseline_30`, which no longer exists (fleet sweep changed to 20/40/60, then to the v2 consistency test); stored output documents the old 07:00–09:00 all-mode comparison; relative paths inside the notebook are not adjusted | high |
 
 Also removed from version control (not archived): four tracked macOS `.DS_Store` files; `.DS_Store` is now in `.gitignore`.
+
+## 2026-12 Report Contribution
+
+| Archived path | Pre-cleanup path | Reason | Confidence |
+|---|---|---|---|
+| `archive/docs/report_superseded/FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx` | `studies/flipflop_drt_integration_pilot/report/FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx` | German one-pager, replaced by the English contribution to Section 4.2 of the final report (`report/FlipFlop_Endbericht_4.2_TML_2026-12-20.docx`); no longer checked by `check_claims.py`, figures may be stale | high |

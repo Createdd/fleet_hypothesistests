@@ -19,7 +19,11 @@ This study uses FleetPy's operational ridepooling simulation as an independent c
 | `flipflop_vs_moia_bounded_comparison.ipynb` | Historical — Neubau-track version, kept for reference only |
 | ~~`flipflop_vs_moia_simulation_comparison.ipynb`~~ | Moved to [`archive/legacy_flipflop_pilot/`](../../archive/legacy_flipflop_pilot/) — can no longer be re-run |
 
-The report one-pager for the consortium final report is [`FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx`](FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx).
+The contribution to Section 4.2 of the consortium final report (English, one page) is [`FlipFlop_Endbericht_4.2_TML_2026-12-20.docx`](report/FlipFlop_Endbericht_4.2_TML_2026-12-20.docx); its figures are checked like those in this README. The earlier German one-pager is archived in [`archive/docs/report_superseded/`](../../archive/docs/report_superseded/).
+
+## Data basis
+
+All results are based on the sample draws of the FlipFlop model provided by AIT (<!--kf:ff_draws:en0-->5<!--/kf--> stochastic draws, <!--kf:ff_trips_per_draw:en0-->471,140<!--/kf--> trips; documented in AIT's `README_Draws_for_scenarios.md`, which is not part of the repo) and the scenario `DRT_Kostenx1`: DRT at PT fare, complementing the existing PT. Later model versions with other DRT scenarios were not simulated. The results show whether the level of service assumed by this model version can be achieved; they do not reproduce figures computed on later model versions.
 
 ## Current result: operational consistency test
 
@@ -29,7 +33,7 @@ The report one-pager for the consortium final report is [`FlipFlop_FleetPy_Kurzb
 
 | | earlier pipeline (see "Earlier work") | current |
 |---|---|---|
-| Network | 43k geometry vertices, 30 s floor | `build_gip_network.py`: official GIP link graph (`data/gip_network_ogd.gpkg`), largest strongly connected component only: <!--kf:network_nodes:en0-->15,320<!--/kf--> nodes / <!--kf:network_edges:en0-->33,615<!--/kf--> directed edges, speeds and one-ways per direction from GIP; <!--kf:network_speed_kmh:en1-->34.5<!--/kf--> km/h edge speed, 5 km beeline ≈ <!--kf:network_5km_beeline_min:en0-->9<!--/kf--> min |
+| Network | 43k geometry vertices, 30 s floor | `build_gip_network.py`: official GIP link graph (`data/gip_network_ogd.gpkg`), package B "network model" from [open.gip.gv.at](https://open.gip.gv.at/ogd/B_gip_network_ogd.zip), release GIPOGD2504 of 30.04.2025 — package C "reference" lacks the link layer, newer releases may give slightly different counts; largest strongly connected component only: <!--kf:network_nodes:en0-->15,320<!--/kf--> nodes / <!--kf:network_edges:en0-->33,615<!--/kf--> directed edges, speeds and one-ways per direction from GIP; <!--kf:network_speed_kmh:en1-->34.5<!--/kf--> km/h edge speed, 5 km beeline ≈ <!--kf:network_5km_beeline_min:en0-->9<!--/kf--> min |
 | Routing | NetworkBasic (pure Python) | `NetworkBasicWithStoreCpp` (build once: `cd src/routing/cpp_router && python setup.py build_ext --inplace`); a 2,700-request day takes ~2 min instead of hours |
 | MOIA demand | 7 calendar days stacked, 06–22 h | `prepare_demand_v2.py`: one file per calendar day (<!--kf:moia_requests_per_day_min:en0-->102<!--/kf-->–<!--kf:moia_requests_per_day_max:en0-->249<!--/kf--> routable requests out of <!--kf:moia_trips_per_day_min:en0-->104<!--/kf-->–<!--kf:moia_trips_per_day_max:en0-->259<!--/kf--> raw trips, <!--kf:moia_routable_pct_min:en0-->90<!--/kf-->–<!--kf:moia_routable_pct_max:en0-->98<!--/kf--> % routable), full day |
 | FlipFlop demand | draw 1 | draws 1–5 (<!--kf:ff_switchers_per_day_min:en0~10-->2,550<!--/kf-->–<!--kf:ff_switchers_per_day_max:en0~10-->2,730<!--/kf--> switchers/day each; the per-trip switch is a random realisation of a ~<!--kf:pt_shift_pp:en1-->1.4<!--/kf--> pp shift in the PT share, so single draws are not meaningful) |
@@ -53,7 +57,23 @@ python studies/flipflop_drt_integration_pilot/evaluate_v2.py --pattern 'v2*'
 2. **FlipFlop fleet sizing:** in the standard config, <!--kf:ff_std_fleet_for_90:en0-->100<!--/kf--> vehicles serve <!--kf:ff_std_f100_served_pct:en0-->91<!--/kf--> % of the ~<!--kf:ff_switchers_per_day_mean:en0~100-->2,600<!--/kf--> predicted switchers, but only <!--kf:ff_std_f100_within_los_pct:en0-->55<!--/kf--> % within the assumed quality. In the assumed-quality config, 20 / 30 / 40 / 60 / 100 / 150 / 200 vehicles serve **<!--kf:ff_w6_f20_served_pct:en0-->37<!--/kf--> / <!--kf:ff_w6_f30_served_pct:en0-->46<!--/kf--> / <!--kf:ff_w6_f40_served_pct:en0-->56<!--/kf--> / <!--kf:ff_w6_f60_served_pct:en0-->66<!--/kf--> / <!--kf:ff_w6_f100_served_pct:en0-->80<!--/kf--> / <!--kf:ff_w6_f150_served_pct:en0-->90<!--/kf--> / <!--kf:ff_w6_f200_served_pct:en0-->96<!--/kf--> %** of the predicted switchers; real MOIA demand in the same config: 8 / 10 / 15 / 20 vehicles → <!--kf:moia_w6_f8_served_pct:en0-->73<!--/kf--> / <!--kf:moia_w6_f10_served_pct:en0-->79<!--/kf--> / <!--kf:moia_w6_f15_served_pct:en0-->89<!--/kf--> / <!--kf:moia_w6_f20_served_pct:en0-->92<!--/kf--> %. **At equal service quality, ~90 % takes <!--kf:moia_w6_largest_fleet_below_90:en0-->15<!--/kf-->–<!--kf:moia_w6_fleet_reaching_90:en0-->20<!--/kf--> vehicles for real demand and ~<!--kf:ff_w6_fleet_closest_90:en0-->150<!--/kf--> for the predicted demand** (<!--kf:ff_w6_fleet_closest_90:en0-->150<!--/kf--> vehicles: <!--kf:ff_w6_closest_90_served_pct:en0-->90<!--/kf--> %, <!--kf:ff_w6_fleet_max:en0-->200<!--/kf--> vehicles: <!--kf:ff_w6_f200_served_pct:en0-->96<!--/kf--> %). With 20 vehicles, the upper end of what real demand needs, only <!--kf:ff_w6_f20_served_pct:en0-->37<!--/kf--> % of the predicted switchers get the assumed quality.
 3. **Same load, same behaviour:** at equal requests per vehicle and day (overlap <!--kf:equal_load_lo:en0-->25<!--/kf-->–<!--kf:equal_load_hi:en0-->62<!--/kf-->), FlipFlop demand is served *better* than real MOIA demand (<!--kf:equal_load_ff_served_pct:en0-->86<!--/kf--> % vs. <!--kf:equal_load_moia_served_pct:en0-->69<!--/kf--> %) because it is spatially denser and pools more (detour <!--kf:equal_load_ff_detour:en2-->1.21<!--/kf--> vs. <!--kf:equal_load_moia_detour:en2-->1.07<!--/kf-->); the share within the assumed quality is practically identical (<!--kf:equal_load_ff_within_los_pct:en0-->49<!--/kf--> % vs. <!--kf:equal_load_moia_within_los_pct:en0-->48<!--/kf--> %). The predicted demand is therefore operationally at least as tractable as real demand — the pooling gap seen with the earlier network build does not persist.
 
-**Bottom line:** the FlipFlop prediction is internally consistent only with a fleet of ~<!--kf:ff_w6_fleet_closest_90:en0-->150<!--/kf--> vehicles for Klagenfurt. With a fleet of the size real demand needs (<!--kf:moia_implied_fleet_min:en0-->8<!--/kf-->–<!--kf:moia_implied_fleet_max:en0-->20<!--/kf--> vehicles, simulated; KMG's actual fleet is not known), about two thirds of the predicted switchers (<!--kf:ff_w6_f20_unserved_pct:en0-->63<!--/kf--> % at 20 vehicles) would not receive the level of service the choice model assumed, and still <!--kf:ff_w6_f40_unserved_pct:en0-->44<!--/kf--> % at 40 vehicles — the prediction is an upper bound and the equilibrium demand is lower.
+**Bottom line:** the FlipFlop prediction is internally consistent only with a fleet of ~<!--kf:ff_w6_fleet_closest_90:en0-->150<!--/kf--> vehicles for Klagenfurt. With a fleet of the size real demand needs (<!--kf:moia_implied_fleet_min:en0-->8<!--/kf-->–<!--kf:moia_implied_fleet_max:en0-->20<!--/kf--> vehicles, simulated; the fleet actually operated was not part of the data), about two thirds of the predicted switchers (<!--kf:ff_w6_f20_unserved_pct:en0-->63<!--/kf--> % at 20 vehicles) would not receive the level of service the choice model assumed, and still <!--kf:ff_w6_f40_unserved_pct:en0-->44<!--/kf--> % at 40 vehicles — the prediction is an upper bound and the equilibrium demand is lower. The fleet figure depends on the assumed level of service: with the usual 8-minute maximum wait, 100 vehicles serve <!--kf:ff_std_f100_served_pct:en0-->91<!--/kf--> % of the predicted switchers.
+
+## Service area: why these figures differ from AIT's region-wide results
+
+All FlipFlop figures in this study are restricted to one **service area**: the rectangle spanned by all real MOIA origins and destinations (longitude <!--kf:frame_lon_min:en3-->14.219<!--/kf-->–<!--kf:frame_lon_max:en3-->14.413<!--/kf-->, latitude <!--kf:frame_lat_min:en3-->46.580<!--/kf-->–<!--kf:frame_lat_max:en3-->46.700<!--/kf-->, about <!--kf:frame_width_km:en1-->14.9<!--/kf--> × <!--kf:frame_height_km:en1-->13.4<!--/kf--> km = <!--kf:frame_area_km2:en0-->199<!--/kf--> km²). A model trip counts only if its origin **and** destination lie inside (`moia_frame()` in `prepare_demand_v2.py`). This makes the forecast comparable with the real MOIA trips, which exist only there.
+
+| FlipFlop model, DRT at PT tariff | trips per draw (share) | PT share today | PT share with DRT | DRT effect (pp) |
+|---|---|---|---|---|
+| whole model region (AIT draws as delivered) | <!--kf:region_trips_per_draw:en0-->471,140<!--/kf--> (<!--kf:region_trips_share_pct:en0-->100<!--/kf--> %) | <!--kf:region_pt_baseline_pct:en1-->9.5<!--/kf--> % | <!--kf:region_pt_drt_pct:en1-->12.2<!--/kf--> % | +<!--kf:region_pt_shift_pp:en1-->2.6<!--/kf--> |
+| **inside the service area (this study)** | <!--kf:inside_trips_per_draw:en0-->191,666<!--/kf--> (<!--kf:inside_trips_share_pct:en0-->41<!--/kf--> %) | <!--kf:inside_pt_baseline_pct:en1-->11.6<!--/kf--> % | <!--kf:inside_pt_drt_pct:en1-->13.0<!--/kf--> % | +<!--kf:inside_pt_shift_pp:en1-->1.4<!--/kf--> |
+| outside the service area | <!--kf:outside_trips_per_draw:en0-->279,474<!--/kf--> (<!--kf:outside_trips_share_pct:en0-->59<!--/kf--> %) | <!--kf:outside_pt_baseline_pct:en1-->8.1<!--/kf--> % | <!--kf:outside_pt_drt_pct:en1-->11.6<!--/kf--> % | +<!--kf:outside_pt_shift_pp:en1-->3.5<!--/kf--> |
+
+What follows from this:
+
+- **Not directly comparable with AIT's figures.** AIT reports region- or city-wide modal shares; the matching row here is "whole model region". Figures that AIT reports for later model versions match none of these rows (see [Data basis](#data-basis)). The service-area figures (PT <!--kf:inside_pt_baseline_pct:en1-->11.6<!--/kf--> % → <!--kf:inside_pt_drt_pct:en1-->13.0<!--/kf--> %) describe <!--kf:inside_trips_share_pct:en0-->41<!--/kf--> % of the model's trips.
+- **The restriction cuts out where DRT matters most.** Outside the rectangle the modelled DRT effect is more than twice as large (+<!--kf:outside_pt_shift_pp:en1-->3.5<!--/kf--> vs. +<!--kf:inside_pt_shift_pp:en1-->1.4<!--/kf--> pp), where PT is weak today (<!--kf:outside_pt_baseline_pct:en1-->8.1<!--/kf--> %). For checks 1–2 (comparison with real MOIA demand) a common area is necessary. For the fleet sizing of the consistency test the rectangle is only a stand-in; it is not taken from the consortium's scenario definitions.
+- **The rectangle is coarser than the area MOIA actually serves:** it is set by the outermost trips; in a 4 × 4 grid over the rectangle, <!--kf:frame_cells_below_1pct:en0-->4<!--/kf--> of 16 cells hold less than 1 % of all MOIA trip ends each, and the 8 MOIA-derived zones cover <!--kf:zones_area_km2:en0-->98<!--/kf--> of the <!--kf:frame_area_km2:en0-->199<!--/kf--> km². Inside it, <!--kf:ff_origins_outside_zones_pct:en0-->12<!--/kf--> % of the predicted switcher origins fall outside the MOIA-derived zones (MOIA: <!--kf:moia_origins_outside_zones_pct:en0-->5<!--/kf--> %). The actual service area and operating hours were not part of the data.
 
 ## Solver: HiGHS instead of Gurobi (branch `highs-solver`, since 2026-11-26)
 
@@ -68,7 +88,7 @@ The sweep was also extended: assumed-quality runs now cover all five FlipFlop dr
 
 ## Validation: results and their documentation
 
-Every result figure in this README, the root README, the markdown of the three current notebooks and the report one-pager is checked against the simulation, end to end:
+Every result figure in this README, the root README, the markdown of the three current notebooks and the report contribution (Section 4.2) is checked against the simulation, end to end:
 
 | Step | Script | Checked by |
 |---|---|---|
@@ -99,11 +119,13 @@ The zone system with both sources' zone shares is mapped in `results/flipflop_vs
 
 ![FlipFlop vs. MOIA zone shares on the 8 MOIA-derived zones](results/flipflop_vs_moia_zone_map.png)
 
-## Open points
+## Outlook
 
-1. **Calibrate the simulator against the real operation:** obtain KMG's fleet size, service hours, wait-time distribution and rejection rate for the data period and check them against the implied fleet (<!--kf:moia_implied_fleet_min:en0-->8<!--/kf-->–<!--kf:moia_implied_fleet_max:en0-->20<!--/kf--> vehicles, standard config).
-2. **Replace the assumed level of service with AIT's absolute per-trip values** (access minutes, in-vehicle time in the DRT scenarios); re-run `evaluate_v2.py` with the confirmed thresholds.
-3. **Iterate once with AIT:** feed the level of service achieved at a realistic fleet back into the choice model and re-run the sweep on the resulting demand — this yields the equilibrium demand that the consistency test identifies as lower than the prediction.
+Possible next steps that build on this study:
+
+1. **Calibrate the simulator against the real operation:** compare fleet size, service hours, wait-time distribution and rejection rate of the real service in the data period with the implied fleet (<!--kf:moia_implied_fleet_min:en0-->8<!--/kf-->–<!--kf:moia_implied_fleet_max:en0-->20<!--/kf--> vehicles, standard config).
+2. **Replace the assumed level of service with absolute per-trip values from the demand model** (access minutes, in-vehicle time in the DRT scenarios) and re-run `evaluate_v2.py` with these thresholds.
+3. **Iterate once between simulation and choice model:** feed the level of service achieved at a realistic fleet back into the choice model and re-run the sweep on the resulting demand — this yields the equilibrium demand that the consistency test identifies as lower than the prediction.
 4. **Price scenarios (H-B):** `prepare_demand_v2.py --price-scenarios DRT_Kostenx0.5 DRT_Kostenx2` and the same sweep, reported as ranges over draws.
 5. Investigate the Zone <!--kf:zone_max_divergence_id:en0-->4<!--/kf--> spatial divergence (<!--kf:zone_max_divergence_ff_pct:en1-->38.6<!--/kf--> % vs. <!--kf:zone_max_divergence_moia_pct:en1-->24.3<!--/kf--> % of trip starts) and the <!--kf:ff_origins_outside_zones_pct:en0-->12<!--/kf--> % of switcher origins outside the MOIA-derived zones.
 
