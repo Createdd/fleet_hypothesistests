@@ -6,7 +6,8 @@ all inputs (provenance). check_claims.py compares the documentation against this
 validate_e2e.py runs the whole chain.
 
 Definitions (one demand basis everywhere: the v2 demand that is simulated):
-  * service area   = MOIA coordinate frame (min/max of all MOIA origins and destinations)
+  * service area   = MOIA coordinate frame: the rectangle spanned by all MOIA origins and destinations;
+                     a trip counts if origin AND destination lie inside (area figures: area_figures())
   * switcher       = trip that is not PT in draws_Baseline.csv but PT in draws_DRT_Kostenx1.csv
                      (same draw, same trip_id), full 24 h day, all five draws
   * zone figures   = switcher origins vs. all real MOIA origins on the 8 MOIA-derived zones
@@ -82,16 +83,49 @@ def provenance():
 # ----------------------------------------------------------------------------------------------
 # figures
 # ----------------------------------------------------------------------------------------------
-def load_mode_choice(moia):
-    """All five draws, baseline vs. DRT_Kostenx1, restricted to the service area (MOIA frame), full day.
-    Returns (trips_per_draw, in_area merged frame)."""
+def load_mode_choice_all(moia):
+    """All five draws, baseline vs. DRT_Kostenx1, whole model region, full day, with an `in_frame` flag:
+    True when origin AND destination lie inside the service area (MOIA frame). Returns (trips_per_draw, merged)."""
     base = pd.read_csv(BASELINE_FILE, usecols=DRAW_COLS)
     drt = pd.read_csv(DRT_FILE, usecols=["draw", "trip_id", "drawn_mode"])
     x0, x1, y0, y1 = moia_frame(moia)
-    in_frame = (base["lon_start"].between(x0, x1) & base["lat_start"].between(y0, y1)
-                & base["lon_end"].between(x0, x1) & base["lat_end"].between(y0, y1))
-    merged = base[in_frame].merge(drt, on=["draw", "trip_id"], suffixes=("_base", "_drt"))
+    base["in_frame"] = (base["lon_start"].between(x0, x1) & base["lat_start"].between(y0, y1)
+                        & base["lon_end"].between(x0, x1) & base["lat_end"].between(y0, y1))
+    merged = base.merge(drt, on=["draw", "trip_id"], suffixes=("_base", "_drt"))
     return base.groupby("draw").size(), merged
+
+
+def load_mode_choice(moia):
+    """Like load_mode_choice_all, restricted to the service area (MOIA frame)."""
+    trips_per_draw, merged = load_mode_choice_all(moia)
+    return trips_per_draw, merged[merged["in_frame"]].drop(columns="in_frame")
+
+
+def area_figures(moia, merged_all):
+    """How the service area (rectangle spanned by all MOIA origins and destinations) relates to the model region."""
+    x0, x1, y0, y1 = moia_frame(moia)
+    lat = (y0 + y1) / 2
+    w, h = (x1 - x0) * 111.32 * np.cos(np.radians(lat)), (y1 - y0) * 111.32
+    figs = {"frame_lon_min": float(x0), "frame_lon_max": float(x1), "frame_lat_min": float(y0), "frame_lat_max": float(y1),
+            "frame_width_km": float(w), "frame_height_km": float(h), "frame_area_km2": float(w * h)}
+    # how much of the rectangle MOIA actually uses: 4 x 4 grid over the rectangle, cells with < 1 % of all trip ends
+    ends = np.r_[moia[["origin_x", "origin_y"]].to_numpy(), moia[["destination_x", "destination_y"]].to_numpy()]
+    gx = np.minimum(((ends[:, 0] - x0) / (x1 - x0) * 4).astype(int), 3)
+    gy = np.minimum(((ends[:, 1] - y0) / (y1 - y0) * 4).astype(int), 3)
+    cell_share = np.bincount(gy * 4 + gx, minlength=16) / len(ends) * 100
+    figs["frame_cells_below_1pct"] = int((cell_share < 1).sum())
+    figs["zones_area_km2"] = float(load_zones().to_crs(32633).union_all().area / 1e6)
+    n_draws = merged_all["draw"].nunique()
+    for name, g in (("region", merged_all), ("inside", merged_all[merged_all["in_frame"]]),
+                    ("outside", merged_all[~merged_all["in_frame"]])):
+        pt_b = (g["drawn_mode_base"] == "PT").groupby(g["draw"]).mean() * 100
+        pt_d = (g["drawn_mode_drt"] == "PT").groupby(g["draw"]).mean() * 100
+        figs[f"{name}_trips_per_draw"] = float(len(g) / n_draws)
+        figs[f"{name}_trips_share_pct"] = float(len(g) / len(merged_all) * 100)
+        figs[f"{name}_pt_baseline_pct"] = float(pt_b.mean())
+        figs[f"{name}_pt_drt_pct"] = float(pt_d.mean())
+        figs[f"{name}_pt_shift_pp"] = float((pt_d - pt_b).mean())
+    return figs
 
 
 def switchers_of(merged):
@@ -115,7 +149,8 @@ def zone_shares(lon, lat, zones):
 
 
 def mode_choice_figures(moia):
-    trips_per_draw, m = load_mode_choice(moia)
+    trips_per_draw, m_all = load_mode_choice_all(moia)
+    m = m_all[m_all["in_frame"]].drop(columns="in_frame")
     pt_base = (m["drawn_mode_base"] == "PT").groupby(m["draw"]).mean() * 100
     pt_drt = (m["drawn_mode_drt"] == "PT").groupby(m["draw"]).mean() * 100
     switchers = switchers_of(m)
@@ -131,6 +166,7 @@ def mode_choice_figures(moia):
         "pt_share_drt_pct": float(pt_drt.mean()),
         "pt_shift_pp": float((pt_drt - pt_base).mean()),
     }
+    figs.update(area_figures(moia, m_all))
     return figs, switchers
 
 

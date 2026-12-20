@@ -44,7 +44,7 @@ TAGGED_FILES = [
 # minimum number of tags per file, so that silently deleting the tags is caught as well
 MIN_TAGS = {"README.md": 15, "studies/flipflop_drt_integration_pilot/README.md": 25}
 
-DOCX_FILE = STUDY_DIR / "FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx"
+DOCX_FILE = STUDY_DIR / "report" / "FlipFlop_FleetPy_Kurzbericht_2026-11-25.docx"
 DOCX_CLAIMS = [
     "Zugangszeit von {drt_access_share_pct|de0} % der ÖV-Zugangszeit",
     "Straßengraph aus der Graphenintegrations-Plattform (GIP) mit {network_nodes|de0~100} Knoten",
