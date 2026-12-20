@@ -56,6 +56,7 @@ def evaluate_scenario(path: Path, wait_threshold_s: float, detour_threshold: flo
         "empty_vkm_pct": float(ev.get("% empty vkm", np.nan)),
         "avg_drive_kmh": float(ev.get("avg driving velocity [km/h]", np.nan)),
         "total_vkm": float(ev.get("total vkm", np.nan)),
+        "shared_rides_pct": float(ev.get("shared rides [%]", np.nan)),
     }
 
 

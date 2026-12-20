@@ -177,9 +177,13 @@ def zone_figures(switchers, moia):
     ff_sh, ff_out = zone_shares(switchers["lon_start"], switchers["lat_start"], zones)
     per_draw = [float(zone_shares(g["lon_start"], g["lat_start"], zones)[0].corr(moia_sh)) for _, g in switchers.groupby("draw")]
     centre = int(zones.loc[(ff_sh - moia_sh).abs().values.argmax(), "zone_id"])
+    rest = ff_sh.index != centre
     return {
         "zones": int(len(zones)),
         "zone_corr": float(ff_sh.corr(moia_sh)),
+        # how much of the correlation rests on the zone with the largest divergence (the centre zone)
+        "zone_corr_without_max_divergence": float(ff_sh[rest].corr(moia_sh[rest])),
+        "zones_ff_below_half_moia": int((ff_sh < 0.5 * moia_sh).sum()),
         "zone_corr_draw_min": min(per_draw),
         "zone_corr_draw_max": max(per_draw),
         "zone_total_variation": float(0.5 * (ff_sh - moia_sh).abs().sum()),
@@ -312,6 +316,11 @@ def fleet_figures():
         "equal_load_moia_within_los_pct": float(om.served_within_assumed_los_pct.mean()),
         "equal_load_ff_within_los_pct": float(of.served_within_assumed_los_pct.mean()),
         "equal_load_moia_detour": float(om.detour_median.mean()), "equal_load_ff_detour": float(of.detour_median.mean()),
+        # the overlap pairs very different fleets, so fleet size and spatial structure are not separated
+        "equal_load_moia_fleet_min": int(om.fleet.min()), "equal_load_moia_fleet_max": int(om.fleet.max()),
+        "equal_load_ff_fleet_min": int(of.fleet.min()), "equal_load_ff_fleet_max": int(of.fleet.max()),
+        "equal_load_moia_shared_pct": float(om.shared_rides_pct.mean()),
+        "equal_load_ff_shared_pct": float(of.shared_rides_pct.mean()),
     })
     return figs
 
