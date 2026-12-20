@@ -5,12 +5,13 @@ For every scenario the script reads FleetPy's standard_eval.csv (fleet-level KPI
 the simulated fleet actually delivered, so it can be held against the level of service the
 FlipFlop choice model *assumed* when it predicted the demand:
 
-  * AIT README: "DRT reduziert Zugangszeit auf 30 %" of the PT access time (Ø 21 min)
-    -> assumed door-to-door access ~ 6.3 min. Operationalised here as request-to-pickup wait.
-  * AIT README: "DRT Fahrzeit = 50/50 Mix aus Auto- und PT-Fahrzeit". Without PT times we
-    only report the in-vehicle detour relative to the direct car route.
+  * Model documentation: DRT access time is 30 % of the PT access time. With the mean PT access
+    time of 21 min documented for the new-development sample (applied here to all trips), the
+    assumed access is ~6.3 min. Operationalised here as request-to-pickup wait.
+  * Model documentation: DRT in-vehicle time lies between car and PT travel time. Without PT
+    times we only report the in-vehicle detour relative to the direct car route.
 
-Both thresholds are explicit assumptions until AIT provides the absolute per-trip values.
+Both thresholds are explicit assumptions of this study; absolute per-trip values were not available.
 
 Usage: python studies/flipflop_drt_integration_pilot/evaluate_v2.py [--wait-threshold-min 6.3] [--pattern 'v2_*']
 """

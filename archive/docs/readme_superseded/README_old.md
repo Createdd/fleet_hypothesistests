@@ -231,7 +231,7 @@ klagenfurt_h2_spitzenzeiten_scenario_4,default_vehtype:32
 
 #### Performance-Analyse Visualisierung
 
-![Klagenfurt H1 Performance Analysis](../../../studies/klagenfurt_h1_spitzenzeiten_case_study/results/analysis/klagenfurt_performance_analysis.png)
+![Klagenfurt H1 Performance Analysis](../../studies/klagenfurt_h1_spitzenzeiten_case_study/results/analysis/klagenfurt_performance_analysis.png)
 
 **Zentrale Erkenntnisse:**
 - ✅ **Hohe Service-Raten**: 84-98% der Anfragen werden bedient

@@ -1,5 +1,7 @@
 # 🚌 Klagenfurt Ridepooling Studien - Übersicht
 
+> **Archiviert:** Teil der früheren 8-Sitzer-Studie (2025). Die Ergebnisse sind wegen eines Netzwerkfehlers nicht belastbar und werden nicht mehr gepflegt. Aktuelle Arbeit: [FlipFlop-Studie](../studies/flipflop_drt_integration_pilot/README.md).
+
 ## Studienvergleich: H1 vs H2
 
 ### 📊 **Hypothese 1 (H1): Optimal Fleet Analysis**

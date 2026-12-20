@@ -23,13 +23,13 @@ The contribution to Section 4.2 of the consortium final report (English, one pag
 
 ## Data basis
 
-All results are based on the sample draws of the FlipFlop model provided by AIT (<!--kf:ff_draws:en0-->5<!--/kf--> stochastic draws, <!--kf:ff_trips_per_draw:en0-->471,140<!--/kf--> trips; documented in AIT's `README_Draws_for_scenarios.md`, which is not part of the repo) and the scenario `DRT_Kostenx1`: DRT at PT fare, complementing the existing PT. Later model versions with other DRT scenarios were not simulated. The results show whether the level of service assumed by this model version can be achieved; they do not reproduce figures computed on later model versions.
+All results are based on the sample draws of the FlipFlop model provided by AIT (<!--kf:ff_draws:en0-->5<!--/kf--> stochastic draws, <!--kf:ff_trips_per_draw:en0-->471,140<!--/kf--> trips; documented in AIT's `README_Draws_for_scenarios.md`, which is not part of the repo) and the scenario `DRT_Kostenx1`: DRT at PT fare, complementing the existing PT. In the delivered sample, `draws_DRT_Kostenx1.csv` is byte-identical to `draws_DRT_PT-Kosten.csv` (likewise the two rain-day variants), and the DRT effect computed from it (+<!--kf:region_pt_shift_pp:en1-->2.6<!--/kf--> pp PT share region-wide) differs from the effect documented for this scenario. Which scenario the file represents is therefore open; all FlipFlop figures here refer to the file as delivered. Later model versions with other DRT scenarios were not simulated. The results show whether the level of service assumed by this model version can be achieved; they do not reproduce figures computed on later model versions.
 
 ## Current result: operational consistency test
 
 **Question:** does a plausible fleet deliver the level of service FlipFlop *assumed* when predicting the demand?
 
-**Setup** (all scripts in this folder; results under `results/v2_*` and `results/v2w6_*`, aggregated in `results/v2_evaluation.csv`):
+**Setup** (all scripts in this folder; results under `results/v2_*` and `results/v2w6_*`, local and not in git, their hashes in `results/simulation_manifest.json`; aggregated in `results/v2_evaluation.csv`):
 
 | | earlier pipeline (see "Earlier work") | current |
 |---|---|---|
@@ -48,7 +48,7 @@ python studies/flipflop_drt_integration_pilot/run_v2.py scenario_cfg_v2_sweep_wa
 python studies/flipflop_drt_integration_pilot/evaluate_v2.py --pattern 'v2*'
 ```
 
-**Results** (`analysis/flipflop_consistency_test.ipynb`; assumed level of service = wait ≤ <!--kf:assumed_wait_min:en1-->6.3<!--/kf--> min (AIT: DRT access = <!--kf:drt_access_share_pct:en0-->30<!--/kf--> % of Ø <!--kf:pt_access_min:en0-->21<!--/kf--> min PT access) and in-vehicle time ≤ <!--kf:assumed_detour:en1-->1.4<!--/kf-->× direct — explicit assumptions until AIT supplies absolute values). Two operating configurations are simulated, and the fleet numbers differ between them:
+**Results** (`analysis/flipflop_consistency_test.ipynb`; assumed level of service = wait ≤ <!--kf:assumed_wait_min:en1-->6.3<!--/kf--> min (model documentation: DRT access = <!--kf:drt_access_share_pct:en0-->30<!--/kf--> % of the PT access time; the Ø <!--kf:pt_access_min:en0-->21<!--/kf--> min PT access time is documented for the new-development sample and applied here to all trips, and access time is implemented as wait time) and in-vehicle time ≤ <!--kf:assumed_detour:en1-->1.4<!--/kf-->× direct — explicit assumptions of this study; absolute values per trip were not available). Two operating configurations are simulated, and the fleet numbers differ between them:
 
 - **standard** (`scenario_cfg_v2_sweep.csv`): usual operating rule, max. 8 min wait
 - **assumed quality** (`scenario_cfg_v2_sweep_wait6.csv`, `op_max_wait_time` = <!--kf:assumed_wait_s:en0-->378<!--/kf--> s; all <!--kf:ff_w6_draws_or_days:en0-->5<!--/kf--> FlipFlop draws): the service only accepts requests it can serve within the level of service FlipFlop assumed
@@ -71,11 +71,11 @@ All FlipFlop figures in this study are restricted to one **service area**: the r
 
 What follows from this:
 
-- **Not directly comparable with AIT's figures.** AIT reports region- or city-wide modal shares; the matching row here is "whole model region". Figures that AIT reports for later model versions match none of these rows (see [Data basis](#data-basis)). The service-area figures (PT <!--kf:inside_pt_baseline_pct:en1-->11.6<!--/kf--> % → <!--kf:inside_pt_drt_pct:en1-->13.0<!--/kf--> %) describe <!--kf:inside_trips_share_pct:en0-->41<!--/kf--> % of the model's trips.
+- **Not directly comparable with AIT's figures.** AIT reports region- or city-wide modal shares; the matching row here is "whole model region". For the cost scenarios, the documented effects of the delivered draws and the figures reported for later model versions match none of these rows (see [Data basis](#data-basis)). The service-area figures (PT <!--kf:inside_pt_baseline_pct:en1-->11.6<!--/kf--> % → <!--kf:inside_pt_drt_pct:en1-->13.0<!--/kf--> %) describe <!--kf:inside_trips_share_pct:en0-->41<!--/kf--> % of the model's trips.
 - **The restriction cuts out where DRT matters most.** Outside the rectangle the modelled DRT effect is more than twice as large (+<!--kf:outside_pt_shift_pp:en1-->3.5<!--/kf--> vs. +<!--kf:inside_pt_shift_pp:en1-->1.4<!--/kf--> pp), where PT is weak today (<!--kf:outside_pt_baseline_pct:en1-->8.1<!--/kf--> %). For checks 1–2 (comparison with real MOIA demand) a common area is necessary. For the fleet sizing of the consistency test the rectangle is only a stand-in; it is not taken from the consortium's scenario definitions.
 - **The rectangle is coarser than the area MOIA actually serves:** it is set by the outermost trips; in a 4 × 4 grid over the rectangle, <!--kf:frame_cells_below_1pct:en0-->4<!--/kf--> of 16 cells hold less than 1 % of all MOIA trip ends each, and the 8 MOIA-derived zones cover <!--kf:zones_area_km2:en0-->98<!--/kf--> of the <!--kf:frame_area_km2:en0-->199<!--/kf--> km². Inside it, <!--kf:ff_origins_outside_zones_pct:en0-->12<!--/kf--> % of the predicted switcher origins fall outside the MOIA-derived zones (MOIA: <!--kf:moia_origins_outside_zones_pct:en0-->5<!--/kf--> %). The actual service area and operating hours were not part of the data.
 
-## Solver: HiGHS instead of Gurobi (branch `highs-solver`, since 2026-11-26)
+## Solver: HiGHS instead of Gurobi (since 2026-11-26)
 
 FleetPy's Alonso-Mora assignment solves a small integer program in every optimisation step. Until 2026-11-21 all results of this study were computed with the commercial solver **Gurobi**. Its license expired on 2026-11-23, and FleetPy does not stop in that case: it retries for 300 s per step and then continues *without* optimising, which would silently produce wrong results. Two changes follow from this:
 
@@ -97,12 +97,12 @@ Every result figure in this README, the root README, the markdown of the three c
 | evaluation | `evaluate_v2.py` → `results/v2_evaluation.csv` | quick: re-evaluation is byte-identical |
 | key figures | `key_figures.py` → `results/key_figures.json` (every quoted figure + SHA-256 of all inputs) | quick: re-computed figures and input hashes are identical |
 | quoted figures | `check_claims.py` (tags in .md/.ipynb, sentence templates for the .docx) | quick: every quoted figure equals its key figure; deleting tags is caught by a minimum count; each document is rendered like GitHub (pandoc, GFM) and must show no tag fragments and no broken links — without pandoc the step fails |
-| notebooks | `analysis/*.ipynb` (use `key_figures.py` functions, so they share one demand definition) | full: re-executed, text outputs identical |
+| notebooks | the three current notebooks in `analysis/` (consistency test, consortium presentation, demand-model validity; they use `key_figures.py` functions, so they share one demand definition) | full: re-executed, text outputs identical |
 | readability of the whole repo | `check_readability.py`: every tracked .md/.ipynb rendered like GitHub (pandoc, GFM) | quick: no visible raw markup, every relative link and image points to a file tracked in git, notebooks valid without stored errors |
 | unit and regression tests | `tests/` (stdlib `unittest`) | quick and full |
 
 ```bash
-python studies/flipflop_drt_integration_pilot/validate_e2e.py                # quick, ~30 s (pre-commit hook)
+python studies/flipflop_drt_integration_pilot/validate_e2e.py                # quick, ~1 min (pre-commit hook)
 python studies/flipflop_drt_integration_pilot/validate_e2e.py --level full   # 1.5-3 h
 ```
 

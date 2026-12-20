@@ -48,7 +48,8 @@ EVALUATION_FILE = RESULTS_DIR / "v2_evaluation.csv"
 SOLVER_COMPARISON_FILE = RESULTS_DIR / "solver_comparison_gurobi_vs_highs.csv"
 SWEEP_FILES = [STUDY_DIR / "scenarios" / n for n in ("scenario_cfg_v2_sweep.csv", "scenario_cfg_v2_sweep_wait6.csv")]
 
-# Assumed level of service (AIT model documentation): DRT access = 30 % of the mean 21 min PT access
+# Assumed level of service (model documentation): DRT access = 30 % of the PT access time; the mean 21 min
+# PT access time is documented for the new-development sample and applied here to all trips
 PT_ACCESS_MIN = 21.0
 DRT_ACCESS_SHARE = 0.3
 DETOUR_ASSUMED = 1.4
