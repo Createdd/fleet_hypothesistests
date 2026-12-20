@@ -12,7 +12,10 @@ Definitions (one demand basis everywhere: the v2 demand that is simulated):
                      (same draw, same trip_id), full 24 h day, all five draws
   * zone figures   = switcher origins vs. all real MOIA origins on the 8 MOIA-derived zones
   * fleet figures  = results/v2_evaluation.csv, probe runs excluded; "standard" = max. 8 min wait,
-                     "w6" = service configured to the assumed level of service (max. 6.3 min wait)
+                     "w6" = max. 6.3 min wait (the assumed access time). The in-vehicle criterion
+                     (<= 1.4 x direct) is not enforced per trip in either configuration: FleetPy's detour
+                     limit counts from the latest possible pickup and includes boarding time. *_served_pct
+                     is therefore not the share within the assumed level of service; that is *_within_los_pct
   * time of day    = share of simulated requests between 06:00 and 18:00 (matched demand files)
 
 Usage (from repo root):
@@ -289,12 +292,16 @@ def fleet_figures():
         figs[f"ff_std_f{f}_served_pct"] = float(row.served_pct)
         figs[f"ff_std_f{f}_within_los_pct"] = float(row.served_within_assumed_los_pct)
 
-    # both sources, assumed-quality config
+    # both sources, max. 6.3 min wait config: served within 6.3 min, and within the full assumed level
+    # of service (wait AND in-vehicle time), which the configuration does not enforce per trip
     for src, g in w6.groupby("source"):
         means = g.groupby("fleet")["served_pct"].mean()
         for f, v in means.items():
             figs[f"{src}_w6_f{f}_served_pct"] = float(v)
             figs[f"{src}_w6_f{f}_unserved_pct"] = float(100 - v)
+        for f, v in g.groupby("fleet")["served_within_assumed_los_pct"].mean().items():
+            figs[f"{src}_w6_f{f}_within_los_pct"] = float(v)
+            figs[f"{src}_w6_f{f}_not_within_los_pct"] = float(100 - v)
         reach, below = means.index[means >= SERVED_TARGET_PCT], means.index[means < SERVED_TARGET_PCT]
         figs[f"{src}_w6_fleet_reaching_90"] = int(reach.min()) if len(reach) else None
         figs[f"{src}_w6_largest_fleet_below_90"] = int(below.max()) if len(below) else None

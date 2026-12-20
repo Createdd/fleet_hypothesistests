@@ -83,7 +83,8 @@ def main():
               "detour_median", "rides_per_veh_h", "occupancy", "fleet_util_pct"]].round(2).to_string(index=False))
 
     # fleet-level aggregate across days (MOIA) / draws (FlipFlop), kept apart per operating variant
-    # ("" = standard 8 min max wait, "w6" = assumed-quality config); probe runs are excluded
+    # ("" = standard 8 min max wait, "w6" = max. 6.3 min wait, the assumed access time; the in-vehicle
+    # criterion is not enforced per trip in either variant); probe runs are excluded
     sweep = df[~df["scenario"].str.contains("probe")].assign(variant=lambda x: x["variant"].replace("", "standard"))
     agg = sweep.groupby(["variant", "source", "fleet"]).agg(
         runs=("scenario", "size"), requests_mean=("requests", "mean"),
