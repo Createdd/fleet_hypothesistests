@@ -47,18 +47,27 @@ MIN_TAGS = {"README.md": 15, "studies/flipflop_drt_integration_pilot/README.md":
 DOCX_FILE = STUDY_DIR / "report" / "FlipFlop_Endbericht_4.2_TML_2026-12-20.docx"
 DOCX_CLAIMS = [
     "would shift to PT or demand-responsive transport (DRT; the model does not separate the two)",
-    "an access time of {drt_access_share_pct|en0} % of the PT access time (about {assumed_wait_min|en0} minutes, "
-    "derived by TML from the mean PT access time of {pt_access_min|en0} minutes documented for the new-development sample)",
-    "({ff_draws|en0} stochastic draws, {ff_trips_per_draw|en0} trips; scenario “DRT at PT fare”, in which DRT complements "
-    "existing PT; the delivered file is identical to that of a second DRT scenario, so which scenario it represents is open)",
-    "were not available for simulation within the project",
+    "DRT is represented by an access time of {drt_access_share_pct|en0} % of the PT access time and an in-vehicle time "
+    "halfway between car and PT (AIT's documentation of the draws)",
+    "about {assumed_wait_min|en0} minutes as maximum wait (derived by TML from the mean PT access time of "
+    "{pt_access_min|en0} minutes documented for the new-development sample)",
+    "as TML's threshold for the in-vehicle time, at most {assumed_detour|en1} × the direct car time",
+    "Unlike the earlier prototype (REAL CORP 2026), the simulation uses the AI demand forecast and a road network built from GIP",
+    # the simulated draws are an older model state than the forecast published in the Endbericht (T3.2, 4.3)
+    "TML received sample draws of an older state of the demand model ({ff_draws|en0} stochastic draws, "
+    "{ff_trips_per_draw|en0} trips)",
+    "all forecast figures in this section describe the sample draws, not the published forecast",
+    "it is identical to the file for “DRT at PT cost, season-ticket holders free” and raises the PT share by "
+    "{region_pt_shift_pp|en1} percentage points across the model region, the effect documented for that scenario",
+    "they do not reproduce the figures of Section 4.3",
     "GIP road graph with {network_nodes|en0~100} nodes",
     "a 5 km beeline trip takes about {network_5km_beeline_min|en0} minutes",
-    "real trips of the KMG/MOIA service on {moia_days|en0} days ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0} requests per day)",
+    "real trips of the MOIA on-demand service (additional data set) on {moia_days|en0} days "
+    "({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0} requests per day)",
     "the predicted switchers of all five draws (about {ff_switchers_per_day_mean|en0~100} trips per day)",
     "inside the service area of the real trips ({frame_area_km2|en0} km²)",
     "{sweep_runs_defined|en0} simulations with {moia_fleet_min|en0}–{moia_fleet_max|en0} vehicles (real demand) "
-    "and {ff_fleet_min|en0}–{ff_fleet_max|en0} vehicles (forecast)",
+    "and {ff_fleet_min|en0}–{ff_fleet_max|en0} vehicles (predicted switchers)",
     "vehicles with eight passenger seats, door-to-door",
     "the assumed access time as maximum wait ({assumed_wait_min|en1} minutes)",
     "solved with the open-source solver HiGHS",
@@ -66,7 +75,7 @@ DOCX_CLAIMS = [
     "(without it: {zone_corr_without_max_divergence|en2})",
     "{moia_implied_fleet_min|en0} to {moia_implied_fleet_max|en0} vehicles serve at least 90 % of the real daily demand",
     "Fleet → share served with max. {assumed_wait_min|en1} minutes wait",
-    "Real KMG/MOIA trips ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0})",
+    "Real MOIA trips ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0})",
     "8 veh.: {moia_w6_f8_served_pct|en0} %", "10 veh.: {moia_w6_f10_served_pct|en0} %",
     "15 veh.: {moia_w6_f15_served_pct|en0} %", "20 veh.: {moia_w6_f20_served_pct|en0} %",
     "{moia_w6_largest_fleet_below_90|en0}–{moia_w6_fleet_reaching_90|en0} veh.",
@@ -74,7 +83,7 @@ DOCX_CLAIMS = [
     "20 veh.: {ff_w6_f20_served_pct|en0} %", "40 veh.: {ff_w6_f40_served_pct|en0} %",
     "100 veh.: {ff_w6_f100_served_pct|en0} %", "150 veh.: {ff_w6_f150_served_pct|en0} %",
     "about {ff_w6_fleet_closest_90|en0} veh.",
-    "With a maximum wait of {assumed_wait_min|en1} minutes, the forecast reaches about 90 % only with about "
+    "With a maximum wait of {assumed_wait_min|en1} minutes, the predicted switchers reach about 90 % only with about "
     "{ff_w6_fleet_closest_90|en0} vehicles "
     "({ff_w6_closest_90_served_pct|en0} %; {ff_w6_fleet_max|en0} vehicles: {ff_w6_f200_served_pct|en0} %)",
     "Counting the assumed in-vehicle time as well (at most {assumed_detour|en1} × direct; not enforced per trip in the "
@@ -83,11 +92,13 @@ DOCX_CLAIMS = [
     "With 20 vehicles, the upper end of what today's demand needs, {ff_w6_f20_unserved_pct|en0} % are not picked up "
     "within {assumed_wait_min|en1} minutes and {ff_w6_f20_not_within_los_pct|en0} % do not get the assumed level of "
     "service; with 40 vehicles {ff_w6_f40_unserved_pct|en0} % and {ff_w6_f40_not_within_los_pct|en0} %",
-    "At equal load per vehicle (usual rules) the forecast demand is served to a higher share than the real one "
+    "At equal load per vehicle (usual rules) the predicted demand is served to a higher share than the real one "
     "({equal_load_ff_served_pct|en0} % vs. {equal_load_moia_served_pct|en0} %), but with "
     "{equal_load_ff_fleet_min|en0}–{equal_load_ff_fleet_max|en0} instead of "
     "{equal_load_moia_fleet_min|en0}–{equal_load_moia_fleet_max|en0} vehicles",
     "whose access time alone requires about {ff_w6_fleet_closest_90|en0} vehicles in the service area",
+    "provided its travel-time coefficients have the expected sign (Section 1)",
+    "with DRT replacing PT as in Section 4.3, existing PT users would also ride DRT",
     "with the usual maximum wait of 8 minutes, 100 vehicles serve {ff_std_f100_served_pct|en0} %, but only "
     "{ff_std_f100_within_los_pct|en0} % within the assumed level of service",
     "({moia_night_pct|en0} % between 18:00 and 06:00)",
