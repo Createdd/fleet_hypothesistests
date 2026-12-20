@@ -1,5 +1,7 @@
 # Klagenfurt H1 Filtered Network
 
+> **Archiviert:** Teil der früheren 8-Sitzer-Studie (2025). Die Ergebnisse sind wegen eines Netzwerkfehlers nicht belastbar und werden nicht mehr gepflegt. Aktuelle Arbeit: [FlipFlop-Studie](../../../studies/flipflop_drt_integration_pilot/README.md).
+
 ## Overview
 
 This directory contains the filtered Klagenfurt network for the H1 simulation study. The network has been reduced from 12 zones to 6 core zones to improve simulation performance and focus on the central Klagenfurt area.
@@ -30,7 +32,7 @@ To regenerate the filtered network from scratch:
 
 ```bash
 # 1. Extract original network from git and create filtered version
-cd /Users/danieldeutsch/Desktop/code_projects/FleetPy/data/networks/klagenfurt_h1_spitzenzeiten
+cd data/networks/klagenfurt_h1_spitzenzeiten
 python setup_filtered_network.py
 
 # 2. Visualize the filtered zones

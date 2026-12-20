@@ -29,8 +29,8 @@ MAX_NEAREST_DISTANCE = 0.005
 # of them into one simulated day via "% 86400" is the same convention this
 # repo's convert_trips_klagenfurt_to_requests.py already uses elsewhere. It means
 # this demand file represents roughly 7 real days of MOIA trips compressed into
-# a single simulated day, not one real day's volume - see the model-validity
-# notebook for the per-day-average framing of this.
+# a single simulated day, not one real day's volume. The current pipeline
+# (prepare_demand_v2.py) simulates each real day separately instead.
 START_TIME = 21600
 END_TIME = 79200
 

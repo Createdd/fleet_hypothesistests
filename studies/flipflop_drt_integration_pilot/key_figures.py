@@ -12,7 +12,10 @@ Definitions (one demand basis everywhere: the v2 demand that is simulated):
                      (same draw, same trip_id), full 24 h day, all five draws
   * zone figures   = switcher origins vs. all real MOIA origins on the 8 MOIA-derived zones
   * fleet figures  = results/v2_evaluation.csv, probe runs excluded; "standard" = max. 8 min wait,
-                     "w6" = service configured to the assumed level of service (max. 6.3 min wait)
+                     "w6" = max. 6.3 min wait (the assumed access time). The in-vehicle criterion
+                     (<= 1.4 x direct) is not enforced per trip in either configuration: FleetPy's detour
+                     limit counts from the latest possible pickup and includes boarding time. *_served_pct
+                     is therefore not the share within the assumed level of service; that is *_within_los_pct
   * time of day    = share of simulated requests between 06:00 and 18:00 (matched demand files)
 
 Usage (from repo root):
@@ -48,7 +51,8 @@ EVALUATION_FILE = RESULTS_DIR / "v2_evaluation.csv"
 SOLVER_COMPARISON_FILE = RESULTS_DIR / "solver_comparison_gurobi_vs_highs.csv"
 SWEEP_FILES = [STUDY_DIR / "scenarios" / n for n in ("scenario_cfg_v2_sweep.csv", "scenario_cfg_v2_sweep_wait6.csv")]
 
-# Assumed level of service (AIT model documentation): DRT access = 30 % of the mean 21 min PT access
+# Assumed level of service (model documentation): DRT access = 30 % of the PT access time; the mean 21 min
+# PT access time is documented for the new-development sample and applied here to all trips
 PT_ACCESS_MIN = 21.0
 DRT_ACCESS_SHARE = 0.3
 DETOUR_ASSUMED = 1.4
@@ -177,9 +181,13 @@ def zone_figures(switchers, moia):
     ff_sh, ff_out = zone_shares(switchers["lon_start"], switchers["lat_start"], zones)
     per_draw = [float(zone_shares(g["lon_start"], g["lat_start"], zones)[0].corr(moia_sh)) for _, g in switchers.groupby("draw")]
     centre = int(zones.loc[(ff_sh - moia_sh).abs().values.argmax(), "zone_id"])
+    rest = ff_sh.index != centre
     return {
         "zones": int(len(zones)),
         "zone_corr": float(ff_sh.corr(moia_sh)),
+        # how much of the correlation rests on the zone with the largest divergence (the centre zone)
+        "zone_corr_without_max_divergence": float(ff_sh[rest].corr(moia_sh[rest])),
+        "zones_ff_below_half_moia": int((ff_sh < 0.5 * moia_sh).sum()),
         "zone_corr_draw_min": min(per_draw),
         "zone_corr_draw_max": max(per_draw),
         "zone_total_variation": float(0.5 * (ff_sh - moia_sh).abs().sum()),
@@ -284,12 +292,16 @@ def fleet_figures():
         figs[f"ff_std_f{f}_served_pct"] = float(row.served_pct)
         figs[f"ff_std_f{f}_within_los_pct"] = float(row.served_within_assumed_los_pct)
 
-    # both sources, assumed-quality config
+    # both sources, max. 6.3 min wait config: served within 6.3 min, and within the full assumed level
+    # of service (wait AND in-vehicle time), which the configuration does not enforce per trip
     for src, g in w6.groupby("source"):
         means = g.groupby("fleet")["served_pct"].mean()
         for f, v in means.items():
             figs[f"{src}_w6_f{f}_served_pct"] = float(v)
             figs[f"{src}_w6_f{f}_unserved_pct"] = float(100 - v)
+        for f, v in g.groupby("fleet")["served_within_assumed_los_pct"].mean().items():
+            figs[f"{src}_w6_f{f}_within_los_pct"] = float(v)
+            figs[f"{src}_w6_f{f}_not_within_los_pct"] = float(100 - v)
         reach, below = means.index[means >= SERVED_TARGET_PCT], means.index[means < SERVED_TARGET_PCT]
         figs[f"{src}_w6_fleet_reaching_90"] = int(reach.min()) if len(reach) else None
         figs[f"{src}_w6_largest_fleet_below_90"] = int(below.max()) if len(below) else None
@@ -312,6 +324,11 @@ def fleet_figures():
         "equal_load_moia_within_los_pct": float(om.served_within_assumed_los_pct.mean()),
         "equal_load_ff_within_los_pct": float(of.served_within_assumed_los_pct.mean()),
         "equal_load_moia_detour": float(om.detour_median.mean()), "equal_load_ff_detour": float(of.detour_median.mean()),
+        # the overlap pairs very different fleets, so fleet size and spatial structure are not separated
+        "equal_load_moia_fleet_min": int(om.fleet.min()), "equal_load_moia_fleet_max": int(om.fleet.max()),
+        "equal_load_ff_fleet_min": int(of.fleet.min()), "equal_load_ff_fleet_max": int(of.fleet.max()),
+        "equal_load_moia_shared_pct": float(om.shared_rides_pct.mean()),
+        "equal_load_ff_shared_pct": float(of.shared_rides_pct.mean()),
     })
     return figs
 

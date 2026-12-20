@@ -1,5 +1,7 @@
 # 🚌 FleetPy Klagenfurt H2 Spitzenzeiten Fallstudie
 
+> **Archiviert:** Teil der früheren 8-Sitzer-Studie (2025). Die Ergebnisse sind wegen eines Netzwerkfehlers nicht belastbar und werden nicht mehr gepflegt. Aktuelle Arbeit: [FlipFlop-Studie](../studies/flipflop_drt_integration_pilot/README.md).
+
 ## Ridepooling-Simulation für Klagenfurt am Wörthersee - Hypothese 2
 
 **Status:** ✅ Aktiv | **Framework:** FleetPy | **Version:** 2024

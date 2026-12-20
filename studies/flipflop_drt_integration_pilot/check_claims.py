@@ -46,8 +46,11 @@ MIN_TAGS = {"README.md": 15, "studies/flipflop_drt_integration_pilot/README.md":
 
 DOCX_FILE = STUDY_DIR / "report" / "FlipFlop_Endbericht_4.2_TML_2026-12-20.docx"
 DOCX_CLAIMS = [
-    "an access time of {drt_access_share_pct|en0} % of the PT access time (about {assumed_wait_min|en0} minutes)",
-    "({ff_draws|en0} stochastic draws, {ff_trips_per_draw|en0} trips; scenario “DRT at PT fare”, in which DRT complements existing PT)",
+    "would shift to PT or demand-responsive transport (DRT; the model does not separate the two)",
+    "an access time of {drt_access_share_pct|en0} % of the PT access time (about {assumed_wait_min|en0} minutes, "
+    "derived by TML from the mean PT access time of {pt_access_min|en0} minutes documented for the new-development sample)",
+    "({ff_draws|en0} stochastic draws, {ff_trips_per_draw|en0} trips; scenario “DRT at PT fare”, in which DRT complements "
+    "existing PT; the delivered file is identical to that of a second DRT scenario, so which scenario it represents is open)",
     "were not available for simulation within the project",
     "GIP road graph with {network_nodes|en0~100} nodes",
     "a 5 km beeline trip takes about {network_5km_beeline_min|en0} minutes",
@@ -57,10 +60,12 @@ DOCX_CLAIMS = [
     "{sweep_runs_defined|en0} simulations with {moia_fleet_min|en0}–{moia_fleet_max|en0} vehicles (real demand) "
     "and {ff_fleet_min|en0}–{ff_fleet_max|en0} vehicles (forecast)",
     "vehicles with eight passenger seats, door-to-door",
-    "max. {assumed_wait_min|en1} minutes wait, max. {assumed_detour|en1} × direct travel time",
+    "the assumed access time as maximum wait ({assumed_wait_min|en1} minutes)",
     "solved with the open-source solver HiGHS",
-    "correlates with that of the real trips at {zone_corr|en2}",
+    "correlates with that of the real trips at {zone_corr|en2}, mainly through the city-centre zone "
+    "(without it: {zone_corr_without_max_divergence|en2})",
     "{moia_implied_fleet_min|en0} to {moia_implied_fleet_max|en0} vehicles serve at least 90 % of the real daily demand",
+    "Fleet → share served with max. {assumed_wait_min|en1} minutes wait",
     "Real KMG/MOIA trips ({moia_requests_per_day_min|en0}–{moia_requests_per_day_max|en0})",
     "8 veh.: {moia_w6_f8_served_pct|en0} %", "10 veh.: {moia_w6_f10_served_pct|en0} %",
     "15 veh.: {moia_w6_f15_served_pct|en0} %", "20 veh.: {moia_w6_f20_served_pct|en0} %",
@@ -69,13 +74,22 @@ DOCX_CLAIMS = [
     "20 veh.: {ff_w6_f20_served_pct|en0} %", "40 veh.: {ff_w6_f40_served_pct|en0} %",
     "100 veh.: {ff_w6_f100_served_pct|en0} %", "150 veh.: {ff_w6_f150_served_pct|en0} %",
     "about {ff_w6_fleet_closest_90|en0} veh.",
-    "The forecast reaches about 90 % only with about {ff_w6_fleet_closest_90|en0} vehicles "
+    "With a maximum wait of {assumed_wait_min|en1} minutes, the forecast reaches about 90 % only with about "
+    "{ff_w6_fleet_closest_90|en0} vehicles "
     "({ff_w6_closest_90_served_pct|en0} %; {ff_w6_fleet_max|en0} vehicles: {ff_w6_f200_served_pct|en0} %)",
-    "With 20 vehicles, the upper end of what today's demand needs, {ff_w6_f20_unserved_pct|en0} % of the predicted "
-    "switchers do not get the assumed level of service; with 40 vehicles still {ff_w6_f40_unserved_pct|en0} %",
-    "({equal_load_ff_served_pct|en0} % vs. {equal_load_moia_served_pct|en0} %)",
-    "requires about {ff_w6_fleet_closest_90|en0} vehicles in Klagenfurt",
-    "with the usual maximum wait of 8 minutes, 100 vehicles serve {ff_std_f100_served_pct|en0} %",
+    "Counting the assumed in-vehicle time as well (at most {assumed_detour|en1} × direct; not enforced per trip in the "
+    "simulation), {ff_w6_f150_within_los_pct|en0} % of the predicted switchers get the assumed level of service with "
+    "150 vehicles and {ff_w6_f200_within_los_pct|en0} % with {ff_w6_fleet_max|en0}",
+    "With 20 vehicles, the upper end of what today's demand needs, {ff_w6_f20_unserved_pct|en0} % are not picked up "
+    "within {assumed_wait_min|en1} minutes and {ff_w6_f20_not_within_los_pct|en0} % do not get the assumed level of "
+    "service; with 40 vehicles {ff_w6_f40_unserved_pct|en0} % and {ff_w6_f40_not_within_los_pct|en0} %",
+    "At equal load per vehicle (usual rules) the forecast demand is served to a higher share than the real one "
+    "({equal_load_ff_served_pct|en0} % vs. {equal_load_moia_served_pct|en0} %), but with "
+    "{equal_load_ff_fleet_min|en0}–{equal_load_ff_fleet_max|en0} instead of "
+    "{equal_load_moia_fleet_min|en0}–{equal_load_moia_fleet_max|en0} vehicles",
+    "whose access time alone requires about {ff_w6_fleet_closest_90|en0} vehicles in the service area",
+    "with the usual maximum wait of 8 minutes, 100 vehicles serve {ff_std_f100_served_pct|en0} %, but only "
+    "{ff_std_f100_within_los_pct|en0} % within the assumed level of service",
     "({moia_night_pct|en0} % between 18:00 and 06:00)",
     "({ff_daytime_pct_min|en0}–{ff_daytime_pct_max|en0} % between 06:00 and 18:00)",
 ]

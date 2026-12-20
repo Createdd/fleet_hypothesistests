@@ -1,5 +1,7 @@
 # 🚌 FleetPy Klagenfurt Fallstudie
 
+> **Archiviert:** Teil der früheren 8-Sitzer-Studie (2025). Die Ergebnisse sind wegen eines Netzwerkfehlers nicht belastbar und werden nicht mehr gepflegt. Aktuelle Arbeit: [FlipFlop-Studie](../studies/flipflop_drt_integration_pilot/README.md).
+
 ## Ridepooling-Simulation für Klagenfurt am Wörthersee
 
 [![FleetPy](https://img.shields.io/badge/Framework-FleetPy-blue)](https://github.com/TUM-VT/FleetPy)
@@ -22,7 +24,7 @@ Diese Studie analysiert die Machbarkeit und Performance eines Ridepooling-Dienst
 
 ### 📈 Performance-Analyse
 
-![Klagenfurt Performance Analysis](../studies/klagenfurt_h1_spitzenzeiten_case_study/results/analysis/klagenfurt_performance_analysis.png)
+![Klagenfurt Performance Analysis](studies/klagenfurt_h1_spitzenzeiten_case_study/results/analysis/klagenfurt_performance_analysis.png)
 
 **Zentrale Erkenntnisse:**
 - ✅ **Hohe Service-Raten**: 84-98% der Anfragen werden bedient
